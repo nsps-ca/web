@@ -8,9 +8,12 @@ This meeting is held on Zoom. NSPS members and pre-registered guests receive the
 7:00 - 7:30 pm (PT): Members and guests 'meet and greet'
 7:30 pm: Meeting starts 
 -------------------- 
-Presenter: Judy Hancock Holland 
+Presenter: Judy Hancock Holland, an award winning Canadian photographic artist
+and lifelong educator. Her work has been exhibited in North America and
+Europe, and her YouTube tutorials have garnered over 250,000 views. 
 Program Title: Minimalism 
-Description: In this presentation, Doug explores different types of light, and the characteristics of light photographers can use to communicate their feelings about the subject matter. 
+Description: In this presentation, Judy shares with us the steps that can be taken to
+create striking images that communicate the essence of a subject and the feelings you have when you take the shot. 
 -------------------- 
 
 
