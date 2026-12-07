@@ -7,11 +7,13 @@ import sys
 import argparse
 from pelican.readers import MarkdownReader
 from pelican.settings import read_settings
+import pytz
 
-calendar_url = "https://nsps.ca/?post_type=tribe_events&ical=1&eventDisplay=list"
+calendar_url = "https://calendar.google.com/calendar/ical/c_ed36f97e270dc515df7ac3be18c7e96b120a8273868b8a6fdfdc9f261ca88cd4%40group.calendar.google.com/public/basic.ics"
 root = os.path.abspath("content/event")
 assert os.path.exists(root), f"The directory {root} doesn't exist."
 settings = read_settings()
+vancouver = pytz.timezone("America/Vancouver")
 
 def get_existing_events():
     """
@@ -35,8 +37,7 @@ def get_existing_events():
 existing_events = get_existing_events()
 
 def get_calendar():
-    headers = {"User-Agent": "mod_security sucks"}
-    r = requests.get(calendar_url, headers=headers)
+    r = requests.get(calendar_url)
     return icalendar.Calendar.from_ical(r.text)
 
 def slugify(event):
@@ -66,7 +67,11 @@ def get_events_from_calendar():
     cal = get_calendar()
     for element in cal.walk():
         if isinstance(element, icalendar.cal.event.Event):
+            element.DTSTART = element.DTSTART.astimezone(vancouver) 
             element.slug = existing_events[element.uid] if element.uid in existing_events else slugify(element)
+            if element.summary == "Busy":
+                print(f"⛔️ Event on {element.DTSTART.strftime('%Y-%m-%d')} is busy, hiding event.")
+                continue
             element.formatted = format_event(element)
             write_event(element)
 

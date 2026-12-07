@@ -26,6 +26,8 @@ DATE_FORMATS = {
     "en": "%a %d %b %Y &bull; %I:%M %p",
 }
 
+ARTICLE_ORDER_BY = 'filename'
+
 AUTHORS_SAVE_AS=""
 ARCHIVES_SAVE_AS=""
 CATEGORIES_SAVE_AS=""
@@ -33,7 +35,6 @@ TAGS_SAVE_AS=""
 CATEGORY_SAVE_AS=""
 
 TYPOGRIFY=True
-ARTICLE_ORDER_BY="date"
 
 THEME_TEMPLATES_OVERRIDES=["event"]
 
