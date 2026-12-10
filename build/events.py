@@ -29,6 +29,7 @@ def get_existing_events():
 
     for path in glob.glob(root + "/*.md"):
         with open(path, "r") as f:
+            print(f"Reading {path} for existing events.")
             md = reader.read(path)[1]
             events[md["uid"]] = md["slug"]
 
