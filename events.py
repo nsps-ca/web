@@ -12,6 +12,8 @@ def sorted_get_files(self, *args, **kwargs):
     # Ensure that the files are sorted by filename, so that when the hiding happens, it's 
     # hiding files in the future consistently.
     files = Generator.get_files(self, *args, **kwargs)
+    global counter
+    counter = 0 
     return sorted(files)
 
 def generator(klass):
@@ -32,6 +34,8 @@ def event_parse(context, metadata):
             if counter > MAX_NUMBER_EVENTS:
                 metadata["status"] = "hidden"
                 print(f"👇 Event is in the future, hiding more than {MAX_NUMBER_EVENTS} events: {metadata['title']}")
+            else:
+                print(f"✅ Showing event: {metadata['title']}")
 
 def register():
     signals.article_generator_context.connect(event_parse)
