@@ -39,3 +39,7 @@ jobs:
         with:
           message: 'Automated calendar update'
           add: 'content/event/*.md'
+
+        with:
+          message: 'Automated content update'
+          add: 'output'
