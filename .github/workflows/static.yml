@@ -5,8 +5,7 @@ on:
   workflow_run:
     types:
       - completed
-    workflows:
-      - [Rebuild the website]
+    workflows: [Rebuild the website]
     
 
   # Allows you to run this workflow manually from the Actions tab
