@@ -64,3 +64,8 @@ h6 {
     /* Stops the carousel caption vanishing on small screens */
     display: block !important;
 }
+
+button[disabled] {
+    background-color: #6c757d !important;
+    border-color: #6c757d !important;
+}

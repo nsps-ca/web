@@ -27,7 +27,6 @@ DATE_FORMATS = {
 }
 
 ARTICLE_ORDER_BY = 'filename'
-
 AUTHORS_SAVE_AS=""
 ARCHIVES_SAVE_AS=""
 CATEGORIES_SAVE_AS=""
@@ -54,6 +53,8 @@ from pelican.readers import METADATA_PROCESSORS
 METADATA_PROCESSORS["photos"] = lambda x, _y: int(x) if x else 0
 
 # Configurable settings, feel free to change the ones below 👇👍
+
+UPLOAD_URL = "http://localhost:9000/upload"
 
 # These appear on the bottom left of the site.
 # Format: URL, Title, Text

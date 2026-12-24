@@ -2,9 +2,6 @@ name: Update the website with any events
 
 on:
   workflow_dispatch:
-  schedule:
-  - cron: '55 12 * * *'
-  # Vancouver time, this is 5:55am, which should be before most events start.
 
 jobs:
   update:
