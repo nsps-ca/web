@@ -41,6 +41,7 @@ jobs:
           add: 'content/event/*.md'
 
       - name: Commit content changes
+        uses: EndBug/add-and-commit@v10
         with:
           message: 'Automated content update'
           add: 'output'
