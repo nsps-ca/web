@@ -29,3 +29,8 @@ tzdata==2026.3
 unidecode==1.4.0
 urllib3==2.7.0
 watchfiles==1.2.0
+google-api-core==2.42.0
+google-api-python-client==2.201.0
+google-auth==2.62.0
+google-auth-httplib2==0.4.4
+googleapis-common-protos==1.75.5

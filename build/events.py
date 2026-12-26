@@ -15,6 +15,7 @@ assert os.path.exists(root), f"The directory {root} doesn't exist."
 settings = read_settings()
 vancouver = pytz.timezone("America/Vancouver")
 
+
 def get_existing_events():
     """
     The slug of the event is based on the title and DTSTART,
@@ -35,14 +36,22 @@ def get_existing_events():
 
     return events
 
+
 existing_events = get_existing_events()
+
 
 def get_calendar():
     r = requests.get(calendar_url)
     return icalendar.Calendar.from_ical(r.text)
 
+
 def slugify(event):
-    return event.DTSTART.strftime("%Y-%m-%d") + "-" + event.summary.lower().replace(' ', '-').replace(':', '')
+    return (
+        event.DTSTART.strftime("%Y-%m-%d")
+        + "-"
+        + event.summary.lower().replace(" ", "-").replace(":", "")
+    )
+
 
 def format_event(event):
     template = f"""Title: {event.summary}
@@ -55,6 +64,7 @@ UID: {event.uid}
 """
     return template
 
+
 def write_event(event):
     path = event.slug + ".md"
     abspath = os.path.join(root, path)
@@ -64,17 +74,25 @@ def write_event(event):
         f.write(event.formatted)
         print(f"👍 Updating {event.slug}." if exists else f"✅ Added {event.slug}.")
 
+
 def get_events_from_calendar():
     cal = get_calendar()
     for element in cal.walk():
         if isinstance(element, icalendar.cal.event.Event):
-            element.DTSTART = element.DTSTART.astimezone(vancouver) 
-            element.slug = existing_events[element.uid] if element.uid in existing_events else slugify(element)
+            element.DTSTART = element.DTSTART.astimezone(vancouver)
+            element.slug = (
+                existing_events[element.uid]
+                if element.uid in existing_events
+                else slugify(element)
+            )
             if element.summary == "Busy":
-                print(f"⛔️ Event on {element.DTSTART.strftime('%Y-%m-%d')} is busy, hiding event.")
+                print(
+                    f"⛔️ Event on {element.DTSTART.strftime('%Y-%m-%d')} is busy, hiding event."
+                )
                 continue
             element.formatted = format_event(element)
             write_event(element)
 
-if __name__=='__main__':
+
+if __name__ == "__main__":
     get_events_from_calendar()

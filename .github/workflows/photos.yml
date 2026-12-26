@@ -19,12 +19,22 @@ jobs:
 
       - name: Install dependencies
         run: pip install -r requirements.txt
-      
+
+      - name: Write listing service account keys
+        env:
+          GOOGLE_LISTING_SERVICE_ACCOUNT: ${{ secrets.GOOGLE_LISTING_SERVICE_ACCOUNT }}
+        run: printf '%s' "$GOOGLE_LISTING_SERVICE_ACCOUNT" > listing-service-account.json
+
+      - name: Update images
+        run: python build/images.py
+
       - name: Compress
         run: python build/compress.py
 
       - name: Commit changes
         uses: EndBug/add-and-commit@v10
         with:
-          message: 'Add any automatically compressed images'
-          add: 'static/compressed/*.*'
+          message: 'Add any images'
+          add: |
+            - 'static/compressed/*.*'
+            - 'static/original/*.*'
