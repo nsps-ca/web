@@ -3,6 +3,7 @@ import icalendar
 import datetime
 import os
 import glob
+import re
 import sys
 import argparse
 from pelican.readers import MarkdownReader
@@ -46,11 +47,8 @@ def get_calendar():
 
 
 def slugify(event):
-    return (
-        event.DTSTART.strftime("%Y-%m-%d")
-        + "-"
-        + event.summary.lower().replace(" ", "-").replace(":", "")
-    )
+    title = re.sub(r"[\s:/\\]+", "-", event.summary.lower()).strip("-")
+    return event.DTSTART.strftime("%Y-%m-%d") + "-" + title
 
 
 def format_event(event):

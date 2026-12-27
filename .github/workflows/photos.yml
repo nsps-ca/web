@@ -38,3 +38,5 @@ jobs:
           add: |
             - 'static/compressed/*.*'
             - 'static/originals/*.*'
+            - 'output/theme/compressed/*.*'
+            - 'output/theme/originals/*.*'
