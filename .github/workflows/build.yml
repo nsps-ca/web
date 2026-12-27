@@ -28,7 +28,15 @@ jobs:
       - name: Update the calendar
         run: python build/events.py
 
-      - name: Compress
+      - name: Write listing service account keys
+        env:
+          GOOGLE_LISTING_SERVICE_ACCOUNT: ${{ secrets.GOOGLE_LISTING_SERVICE_ACCOUNT }}
+        run: printf '%s' "$GOOGLE_LISTING_SERVICE_ACCOUNT" > listing-service-account.json
+
+      - name: Update images for the drive
+        run: python build/images.py
+
+      - name: Compress any images
         run: python build/compress.py
 
       - name: Build the website
