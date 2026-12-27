@@ -42,14 +42,14 @@ jobs:
       - name: Build the website
         run: make html
 
-      - name: Commit calendar changes
+      - name: Commit changes
         uses: EndBug/add-and-commit@v10
         with:
-          message: 'Automated calendar update'
-          add: 'content/event/*.md'
-
-      - name: Commit content changes
-        uses: EndBug/add-and-commit@v10
-        with:
-          message: 'Automated content update'
-          add: 'output'
+          message: 'Update all the things'
+          add: |
+            - 'output'
+            - 'content/event/*.md'
+            - 'static/compressed/*.*'
+            - 'static/originals/*.*'
+            - 'output/theme/compressed/*.*'
+            - 'output/theme/originals/*.*'

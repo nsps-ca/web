@@ -4,16 +4,16 @@ from PIL import Image
 
 src = "static/originals"
 dest = "static/compressed"
-
+all_dest = [dest, "output/theme/compressed", "output/theme/originals"]
 
 def remove_old():
     src_files = os.listdir(src)
-    dest_files = os.listdir(dest)
 
-    for name in dest_files:
-        if name not in src_files:
-            print(f"❌ Deleting file: {name}")
-            os.unlink(os.path.join(dest, name))
+    for dest in all_dest:
+        for name in os.listdir(dest):
+            if name not in src_files:
+                print(f"❌ Deleting file: {name} from: {dest}")
+                os.unlink(os.path.join(dest, name))
 
 
 def compress_originals():
