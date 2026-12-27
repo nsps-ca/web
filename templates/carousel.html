@@ -9,7 +9,7 @@
             <img class="nsps-hero" src="/theme/compressed/{{ photo.0 }}" alt="{{ photo.1 }}">
             <div class="carousel-caption d-none d-md-block">
                 <a class="badge text-bg-secondary link-underline link-underline-opacity-0" href="/theme/originals/{{ photo.0 }}">
-                    <h6><i>{{ photo.1 }}</i> &bull; {{ photo.2 }}</h6>
+                    {% if photo.1 %}<h6>{{ photo.1|safe }}</h6>{% endif %}
                     Full version
                 </a>
             </div>

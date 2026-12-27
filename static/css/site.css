@@ -18,21 +18,30 @@ h1 {
     font-weight: 500;
 }
 
+h2 {
+    font-family: Garamond;
+    font-size: 2.25rem;
+    font-weight: 200;
+}
+
 h3 {
     font-family: Garamond;
     font-size: 2rem;
     font-weight: 200;
 }
 
+h4 {
+    font-size: 1.5rem;
+    font-weight: 200;
+}
+
 h5 {
-    font-family: Garamond;
-    font-size: 1.8rem;
+    font-size: 1rem;
     font-weight: 200;
 }
 
 h6 {
-    font-family: Garamond;
-    font-size: 1.4rem;
+    font-size: 1rem;
     font-weight: 200;
 }
 
@@ -68,4 +77,37 @@ h6 {
 button[disabled] {
     background-color: #6c757d !important;
     border-color: #6c757d !important;
+}
+
+.toctitle {
+    display: none;
+}
+
+.toc {
+    border-radius: 0.5em;
+    margin-bottom: 1em;
+    padding: .5em;
+    margin-top: 1em;
+    top: 30px;
+    box-shadow: 0 6px 10px rgba(0,0,0,.08), 0 0 6px rgba(0,0,0,.05);
+}
+
+.toc ul {
+    list-style: none;
+    padding: 0.5rem 1rem;
+    margin: 0;
+}
+
+.toc ul li {
+    padding: .25em;
+}
+
+.toc ul li a {
+    transition: color .4s;
+}
+
+.toc ul li ul {
+    font-size: .75em;
+    font-weight: 500;
+    margin-left: 5px;
 }

@@ -1,4 +1,5 @@
 # Don't change any of the below 👇 unless you've read the docs.
+import os
 from pelican.utils import SafeDatetime
 
 SITENAME = 'NSPS'
@@ -52,9 +53,32 @@ DEFAULT_DATE='fs'
 from pelican.readers import METADATA_PROCESSORS
 METADATA_PROCESSORS["photos"] = lambda x, _y: int(x) if x else 0
 
-# Configurable settings, feel free to change the ones below 👇👍
+# The carousel images.
+CAROUSEL_DIRECTORY = "static/compressed"
+CAROUSEL = []
+for image in os.listdir(CAROUSEL_DIRECTORY):
+    if image.lower().endswith((".jpg", ".jpeg")):
+        root, _ = os.path.splitext(image)
+        txt = os.path.join(CAROUSEL_DIRECTORY, f"{root}.txt")
+        data = ""
+        if os.path.exists(txt):
+            data = open(txt, "r").read().strip()
+        CAROUSEL.append([image, data])
 
-UPLOAD_URL = "http://localhost:9000/upload"
+# Alters events to hide past events and limit the number of future events displayed.
+PLUGINS = ["events"]
+
+MARKDOWN = {
+    "extension_configs": {
+        "markdown.extensions.toc": {"title": "Table of Contents"},
+    },
+    "output_format": "html5",
+}
+
+# You can set the environment variable UPLOAD_URL to be something different for testing locally.
+UPLOAD_URL = os.getenv("UPLOAD_URL", "https://files.nsps.ca/upload")
+
+# Configurable settings, feel free to change the ones below 👇👍
 
 # These appear on the bottom left of the site.
 # Format: URL, Title, Text
@@ -76,15 +100,3 @@ CONTACTS = [
     ["https://www.facebook.com/North-Shore-Photographic-Society-185057961533431/", "", "Facebook"],
     ["https://bsky.app/profile/northshoreps.bsky.social", "", "Bluesky"],
 ]
-
-# The carousel images.
-# Images should be static/originals, the photos.yml job will create a compressed version.
-# Format: image name (don't include the path), Title, Photographer
-CAROUSEL = [
-    ["20260706_A4_Sibling-Solidarity_Ruth-Campling_CMPYes_NSPYes_SOCYes_No-AIYes.jpg", "Sibling Solidarity", "Ruth Campling"],
-    ["AND_9632.jpeg", "Osprey", "Andy McKay"],
-    ["20260709_A3_Barn-Wood_Emogene-Emogene_CMPYes_NSPYes_SOCYes_No-AIYes.jpg", "Barn Wood", "Emogene"]
-]
-
-# Alters events to hide past events and limit the number of future events displayed.
-PLUGINS = ["events"]

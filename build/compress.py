@@ -1,4 +1,5 @@
 import os
+import shutil
 from PIL import Image
 
 src = "static/originals"
@@ -18,11 +19,17 @@ def remove_old():
 def compress_originals():
     originals = os.listdir(src)
     for original in originals:
-        filename = os.path.join(src, original)
-        full = os.path.join(dest, original)
-        with Image.open(filename) as img:
-            img.save(full, "JPEG", optimize=True, quality=70, progressive=True)
-        print(f"✅ File compressed successfully: {filename}")
+        source_filename = os.path.join(src, original)
+        dest_filename = os.path.join(dest, original)
+        if source_filename.lower().endswith((".jpeg", ".jpg")):
+            with Image.open(source_filename) as img:
+                img.save(dest_filename, "JPEG", optimize=True, quality=70, progressive=True)
+            print(f"✅ File compressed successfully: {dest_filename}")
+        elif source_filename.lower().endswith((".txt")):
+            shutil.copyfile(source_filename, dest_filename)
+            print(f"✅ Copied over description: {dest_filename}")
+        else:
+            print(f"🤷‍♂ Ignored: {source_filename}")
 
 
 if __name__ == "__main__":

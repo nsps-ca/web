@@ -34,7 +34,7 @@ jobs:
       - name: Commit changes
         uses: EndBug/add-and-commit@v10
         with:
-          message: 'Add any images'
+          message: 'Update any images from the google drive'
           add: |
             - 'static/compressed/*.*'
             - 'static/originals/*.*'

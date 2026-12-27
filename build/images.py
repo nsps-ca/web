@@ -25,12 +25,23 @@ def list_remote():
         .list(
             q=f"'{GOOGLE_DRIVE_ID}' in parents and trashed = false",
             orderBy="name_natural",
-            fields="nextPageToken, files(id, name, mimeType, modifiedTime, size)",
+            fields="nextPageToken, files(id, name, description, mimeType, modifiedTime, size)",
             supportsAllDrives=True,
             includeItemsFromAllDrives=True,
         )
         .execute()
     )
+
+
+def description_name(image_name):
+    stem, _ = os.path.splitext(image_name)
+    return f"{stem}.txt"
+
+
+def write_description(file):
+    path = os.path.join(LOCAL_IMAGES, description_name(file["name"]))
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(file.get("description") or "")
 
 
 def add(file):
@@ -48,6 +59,7 @@ def add(file):
     with open(os.path.join(LOCAL_IMAGES, file["name"]), "wb") as f:
         shutil.copyfileobj(fh, f)
 
+    write_description(file)
     return True
 
 
@@ -58,16 +70,19 @@ def delete(name):
 
 if __name__ == "__main__":
     remote = list_remote()
-    remote_filenames = [f["name"] for f in remote["files"]]
+    remote_filenames = set([f["name"] for f in remote["files"]])
 
     for file in remote["files"]:
         if file["mimeType"] != "image/jpeg":
             print(f"⛔️ Ignoring {file['name']} not of mimeType: image/jpeg")
             continue
 
+        remote_filenames.add(description_name(file["name"]))
+
         if file["name"] not in existing:
             add(file)
         else:
+            write_description(file)
             print(f"👍 File already exists, nothing to do for: {file['name']}")
 
     for name in existing:
