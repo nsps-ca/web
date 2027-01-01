@@ -79,6 +79,12 @@ button[disabled] {
     border-color: #6c757d !important;
 }
 
+.upload-progress-image {
+    max-height: 200px;
+    max-width: 100%;
+    object-fit: contain;
+}
+
 .toctitle {
     display: none;
 }
@@ -96,6 +102,16 @@ button[disabled] {
     list-style: none;
     padding: 0.5rem 1rem;
     margin: 0;
+}
+
+.upload-container .card {
+    border-radius: 0.5em;
+    box-shadow: 0 6px 10px rgba(0,0,0,.08), 0 0 6px rgba(0,0,0,.05);
+}
+
+.image-error {
+   font-weight: bold; 
+   color: firebrick;
 }
 
 .toc ul li {

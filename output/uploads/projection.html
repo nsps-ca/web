@@ -85,7 +85,7 @@
             <h1>Projection&nbsp;Night</h1>
             <p>Please use this form to upload one or two images for star level rating and scoring on Projection&nbsp;Night.</p>
 
-            <form data-upload-url="https://files.nsps.ca/upload">
+            <form data-upload-url="http://localhost:9000/upload">
                 <input type="hidden" name="destination" value="Projection">
                 <div class="row mb-2 mt-4">
                     <h3>About you</h3>
@@ -135,40 +135,40 @@
                                     <div class="dnd-wrapper">
                                         <img class="card-img-top" 
                                             src="data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%22286%22%20height%3D%22180%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20286%20180%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3Cstyle%20type%3D%22text%2Fcss%22%3E%23holder_19f330f097d%20text%20%7B%20fill%3Argba(255%2C255%2C255%2C.75)%3Bfont-weight%3Anormal%3Bfont-family%3AHelvetica%2C%20monospace%3Bfont-size%3A14pt%20%7D%20%3C%2Fstyle%3E%3C%2Fdefs%3E%3Cg%20id%3D%22holder_19f330f097d%22%3E%3Crect%20width%3D%22286%22%20height%3D%22180%22%20fill%3D%22%23777%22%3E%3C%2Frect%3E%3Cg%3E%3Ctext%20x%3D%2298.41666793823242%22%20y%3D%2295.7%22%3E📸%20Preview%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E"
-                                            data-bad="data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%22286%22%20height%3D%22180%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20286%20180%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3Cstyle%20type%3D%22text%2Fcss%22%3E%23holder_19f330f097d%20text%20%7B%20fill%3Argba(255%2C255%2C255%2C.75)%3Bfont-weight%3Anormal%3Bfont-family%3AHelvetica%2C%20monospace%3Bfont-size%3A14pt%20%7D%20%3C%2Fstyle%3E%3C%2Fdefs%3E%3Cg%20id%3D%22holder_19f330f097d%22%3E%3Crect%20width%3D%22286%22%20height%3D%22180%22%20fill%3D%22%23777%22%3E%3C%2Frect%3E%3Cg%3E%3Ctext%20x%3D%2298.41666793823242%22%20y%3D%2295.7%22%3E💔%20Error%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E"">
+                                            data-bad="data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%22286%22%20height%3D%22180%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20286%20180%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3Cstyle%20type%3D%22text%2Fcss%22%3E%23holder_19f330f097d%20text%20%7B%20fill%3Argba(255%2C255%2C255%2C.75)%3Bfont-weight%3Anormal%3Bfont-family%3AHelvetica%2C%20monospace%3Bfont-size%3A14pt%20%7D%20%3C%2Fstyle%3E%3C%2Fdefs%3E%3Cg%20id%3D%22holder_19f330f097d%22%3E%3Crect%20width%3D%22286%22%20height%3D%22180%22%20fill%3D%22%23777%22%3E%3C%2Frect%3E%3Cg%3E%3Ctext%20x%3D%2298.41666793823242%22%20y%3D%2295.7%22%3E⛔️%20Error%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E"">
                                         <div class="card-body">
                                             <p>Drag and drop <b>image 1</b> here, or <a href="#" class="dnd-select-link">click to select a file</a>.</p>
                                             <ul class="list-unstyled card-subtitle mb-2 text-muted">
-                                                <li class="size-status">ℹ️ Size less than 2MB</li>
-                                                <li class="type-status">ℹ️ Image type JPEG</li>
-                                                <li class="dimensions-status">ℹ️ Max 1400 pixels</li>
+                                                <li class="small size-status">ℹ️ Size less than 2MB</li>
+                                                <li class="small type-status">ℹ️ Image type must be JPEG</li>
+                                                <li class="small dimensions-status">ℹ️ Max 1400 pixels width or height</li>
                                             </ul>
                                             <hr>
-                                            <div class="input-group">
-                                                <span class="input-group-text">Title</span>
+                                            <div class="mt-2">
+                                                <label class="form-label">Title <b>(required)</b></label>
                                                 <input type="text" placeholder="Max 400 characters" class="form-control" maxlength="400" name="title">
                                             </div>
                                             <div class="form-check pt-2">
-                                                <input class="form-check-input" type="checkbox" value="" name="noai">
-                                                <label class="form-check-label">
-                                                    <b>No AI as per <a href="https://capacanada.ca/updated-ai-requirements-on-capa-competitions/">CAPA policy</a> (required)</b>
+                                                <input class="form-check-input" type="checkbox" value="" name="noai" id="1-noai">
+                                                <label class="form-check-label" for="1-noai">
+                                                    No AI as per <a href="https://capacanada.ca/updated-ai-requirements-on-capa-competitions/" target="_blank">CAPA policy</a> <b>(required)</b>
                                                 </label>
                                             </div>
                                             <div class="form-check">
-                                                <input class="form-check-input" type="checkbox" value="" name="contests">
-                                                <label class="form-check-label">
+                                                <input class="form-check-input" type="checkbox" value="" name="contests" id="1-contests">
+                                                <label class="form-check-label" for="1-contests">
                                                     Use in NSPS Competitions
                                                 </label>
                                             </div>
                                             <div class="form-check">
-                                                <input class="form-check-input" type="checkbox" value="" name="website">
-                                                <label class="form-check-label">
+                                                <input class="form-check-input" type="checkbox" value="" name="website" id="1-website">
+                                                <label class="form-check-label" for="1-website">
                                                     Use on NSPS website
                                                 </label>
                                             </div>
                                             <div class="form-check">
-                                                <input class="form-check-input" type="checkbox" value="" name="social">
-                                                <label class="form-check-label">
+                                                <input class="form-check-input" type="checkbox" value="" name="social" id="1-social">
+                                                <label class="form-check-label" for="1-social">
                                                     Use on NSPS social media posts
                                                 </label>
                                             </div>
@@ -193,40 +193,40 @@
                                     <div class="dnd-wrapper">
                                         <img class="card-img-top" 
                                             src="data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%22286%22%20height%3D%22180%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20286%20180%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3Cstyle%20type%3D%22text%2Fcss%22%3E%23holder_19f330f097d%20text%20%7B%20fill%3Argba(255%2C255%2C255%2C.75)%3Bfont-weight%3Anormal%3Bfont-family%3AHelvetica%2C%20monospace%3Bfont-size%3A14pt%20%7D%20%3C%2Fstyle%3E%3C%2Fdefs%3E%3Cg%20id%3D%22holder_19f330f097d%22%3E%3Crect%20width%3D%22286%22%20height%3D%22180%22%20fill%3D%22%23777%22%3E%3C%2Frect%3E%3Cg%3E%3Ctext%20x%3D%2298.41666793823242%22%20y%3D%2295.7%22%3E📸%20Preview%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E"
-                                            data-bad="data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%22286%22%20height%3D%22180%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20286%20180%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3Cstyle%20type%3D%22text%2Fcss%22%3E%23holder_19f330f097d%20text%20%7B%20fill%3Argba(255%2C255%2C255%2C.75)%3Bfont-weight%3Anormal%3Bfont-family%3AHelvetica%2C%20monospace%3Bfont-size%3A14pt%20%7D%20%3C%2Fstyle%3E%3C%2Fdefs%3E%3Cg%20id%3D%22holder_19f330f097d%22%3E%3Crect%20width%3D%22286%22%20height%3D%22180%22%20fill%3D%22%23777%22%3E%3C%2Frect%3E%3Cg%3E%3Ctext%20x%3D%2298.41666793823242%22%20y%3D%2295.7%22%3E💔%20Error%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E"">
+                                            data-bad="data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%22286%22%20height%3D%22180%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20286%20180%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3Cstyle%20type%3D%22text%2Fcss%22%3E%23holder_19f330f097d%20text%20%7B%20fill%3Argba(255%2C255%2C255%2C.75)%3Bfont-weight%3Anormal%3Bfont-family%3AHelvetica%2C%20monospace%3Bfont-size%3A14pt%20%7D%20%3C%2Fstyle%3E%3C%2Fdefs%3E%3Cg%20id%3D%22holder_19f330f097d%22%3E%3Crect%20width%3D%22286%22%20height%3D%22180%22%20fill%3D%22%23777%22%3E%3C%2Frect%3E%3Cg%3E%3Ctext%20x%3D%2298.41666793823242%22%20y%3D%2295.7%22%3E⛔️%20Error%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E"">
                                         <div class="card-body">
                                             <p>Drag and drop <b>image 2</b> here, or <a href="#" class="dnd-select-link">click to select a file</a>.</p>
                                             <ul class="list-unstyled card-subtitle mb-2 text-muted">
-                                                <li class="size-status">ℹ️ Size less than 2MB</li>
-                                                <li class="type-status">ℹ️ Image type JPEG</li>
-                                                <li class="dimensions-status">ℹ️ Max 1400 pixels</li>
+                                                <li class="small size-status">ℹ️ Size less than 2MB</li>
+                                                <li class="small type-status">ℹ️ Image type must be JPEG</li>
+                                                <li class="small dimensions-status">ℹ️ Max 1400 pixels width or height</li>
                                             </ul>
                                             <hr>
-                                            <div class="input-group">
-                                                <span class="input-group-text">Title</span>
+                                            <div class="mt-2">
+                                                <label class="form-label">Title <b>(required)</b></label>
                                                 <input type="text" placeholder="Max 400 characters" class="form-control" maxlength="400" name="title">
                                             </div>
                                             <div class="form-check pt-2">
-                                                <input class="form-check-input" type="checkbox" value="" name="noai">
-                                                <label class="form-check-label">
-                                                    <b>No AI as per <a href="https://capacanada.ca/updated-ai-requirements-on-capa-competitions/">CAPA policy</a> (required)</b>
+                                                <input class="form-check-input" type="checkbox" value="" name="noai" id="2-noai">
+                                                <label class="form-check-label" for="2-noai">
+                                                    No AI as per <a href="https://capacanada.ca/updated-ai-requirements-on-capa-competitions/" target="_blank">CAPA policy</a> <b>(required)</b>
                                                 </label>
                                             </div>
                                             <div class="form-check">
-                                                <input class="form-check-input" type="checkbox" value="" name="contests">
-                                                <label class="form-check-label">
+                                                <input class="form-check-input" type="checkbox" value="" name="contests" id="2-contests">
+                                                <label class="form-check-label" for="2-contests">
                                                     Use in NSPS Competitions
                                                 </label>
                                             </div>
                                             <div class="form-check">
-                                                <input class="form-check-input" type="checkbox" value="" name="website">
-                                                <label class="form-check-label">
+                                                <input class="form-check-input" type="checkbox" value="" name="website" id="2-website">
+                                                <label class="form-check-label" for="2-website">
                                                     Use on NSPS website
                                                 </label>
                                             </div>
                                             <div class="form-check">
-                                                <input class="form-check-input" type="checkbox" value="" name="social">
-                                                <label class="form-check-label">
+                                                <input class="form-check-input" type="checkbox" value="" name="social" id="2-social">
+                                                <label class="form-check-label" for="2-social">
                                                     Use on NSPS social media posts
                                                 </label>
                                             </div>
@@ -246,11 +246,16 @@
                         <div class="modal-dialog modal-dialog-centered">
                             <div class="modal-content">
                                 <div class="modal-header">
-                                    <h5 class="modal-title" id="upload-progress-title">Uploading images</h5>
+                                    <h3 class="modal-title" id="upload-progress-title">Uploading images</h3>
                                 </div>
                                 <div class="modal-body">
                                     <p class="upload-progress-summary" aria-live="polite"></p>
-                                    <div class="upload-progress-list"></div>
+                                    <div class="upload-progress-preview mb-3">
+                                        <img class="upload-progress-image img-fluid rounded border d-block mx-auto" alt="Preview of the image being uploaded" hidden>
+                                    </div>
+                                    <div class="progress" role="progressbar" aria-label="Upload progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                                        <div class="progress-bar"></div>
+                                    </div>
                                 </div>
                                 <div class="modal-footer">
                                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" disabled>Close</button>

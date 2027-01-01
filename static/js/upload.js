@@ -1,142 +1,116 @@
-function findSizes(imgFile) {
-    const newImage = new Image();
-    console.log(`💡 Finding sizes for file: ${formatBytes(imgFile.size)}`);
-    return new Promise((resolve, reject) => {
-        newImage.src = URL.createObjectURL(imgFile);
-        newImage.decode().then(() => {
-            resolve({
-                'width': newImage.width,
-                'height': newImage.height
-            });
-        }).catch((error) => {
-            console.error(`💔 Error finding sizes for file: ${formatBytes(imgFile.size)}. Error: ${error}`);
-            reject(error);
-        });
-    })
-};
+const findElement = (selector, root = document) => root.querySelector(selector);
+const findElements = (selector, root = document) => [...root.querySelectorAll(selector)];
 
-function formatBytes(bytes, decimals = 2) {
-    if (!+bytes) return '0 Bytes'
-    const k = 1000
-    const dm = decimals < 0 ? 0 : decimals
-    const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB']
-    const i = Math.floor(Math.log(bytes) / Math.log(k))
-    return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`
-}
-
-function getUploadContainer(current) {
-    for (let x = 0; x < 10; x++) {
-        current = current.parentElement;
-        if (current.classList.contains("upload-container")) {
-            upload_container = current;
-            break;
-        }
+async function findSizes(file) {
+    const url = URL.createObjectURL(file);
+    try {
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        return { width: image.width, height: image.height };
+    } finally {
+        URL.revokeObjectURL(url);
     }
-    return upload_container;
-}
-
-function getClosest(className, upload_container) {
-    return upload_container.getElementsByClassName(className)[0];
 }
 
 function updateUploadButton(uploadForm) {
-    const submitButton = uploadForm.querySelector('button[type="submit"]');
+    const submitButton = findElement('button[type="submit"]', uploadForm);
     if (!submitButton) {
         return;
     }
 
-    submitButton.disabled = Array.from(uploadForm.querySelectorAll(".dnd-select")).some((input) => {
-        if (!input.files[0]) {
-            return false;
-        }
-        return input.closest(".upload-container").querySelector(".dnd-valid").value !== "true";
-    });
+    submitButton.disabled = findElements(".dnd-select", uploadForm).some((input) =>
+        input.files[0] && findElement(".dnd-valid", input.closest(".upload-container")).value !== "true"
+    );
 }
 
-function handleFile(file, element) {
-    let resetImg = document.querySelector(".card-img-top").src;
-    let upload_container = getUploadContainer(element);
-    const input = upload_container.querySelector(".dnd-select");
+async function handleFile(file, input) {
+    const container = input.closest(".upload-container");
+    const form = container.closest("form");
+    const image = findElement(".card-img-top", container);
+    const valid = findElement(".dnd-valid", container);
     const isCurrentFile = () => input.files[0] === file;
 
-    const elements = {
-        "card-img-top": getClosest("card-img-top", upload_container),
-        "dnd-height": getClosest("dnd-height", upload_container),
-        "dnd-width": getClosest("dnd-width", upload_container),
-        "dnd-size": getClosest("dnd-size", upload_container),
-        "dnd-type": getClosest("dnd-type", upload_container),
-        "dnd-valid": getClosest("dnd-valid", upload_container),
-        "size-status": getClosest("size-status", upload_container),
-        "type-status": getClosest("type-status", upload_container),
-        "dimensions-status": getClosest("dimensions-status", upload_container),
-        "dnd-target": getClosest("dnd-target", upload_container),
-    }
+    const setStatus = (name, ok, text) => {
+        let element = findElement(`.${name}-status`, container)
+        element.textContent = `${ok ? "✅" : "⛔️"} ${text}`;
+        if (ok) { element.classList.remove('image-error') }
+        else { element.classList.add('image-error') }
+    };
+    const setField = (className, value) => {
+        findElement(`.${className}`, container).value = value;
+    };
+    const resetForm = () => {
+        image.src = image.dataset.bad;
+        setField("dnd-height", "");
+        setField("dnd-width", "");
+        setField("dnd-size", 0);
+        setField("dnd-type", "");
+        valid.value = "false";
+        findElement(".dnd-target", container).classList.remove("bg-primary-subtle");
+        updateUploadButton(form);
+    };
 
-    function resetForm() {
-        elements["card-img-top"].src = elements["card-img-top"].getAttribute("data-bad");
-        elements["dnd-height"].value = "";
-        elements["dnd-width"].value = "";
-        elements["dnd-size"].value = 0;
-        elements["dnd-type"].value = "";
-        elements["dnd-valid"].value = "false";
-        elements["dnd-target"].classList.remove("bg-primary-subtle");
-        updateUploadButton(upload_container.closest("form"));
-    }
+    valid.value = "false";
+    updateUploadButton(form);
 
-    elements["dnd-valid"].value = "false";
-    updateUploadButton(upload_container.closest("form"));
-
-    findSizes(file).then((sizes) => {
+    try {
+        const { width, height } = await findSizes(file);
         if (!isCurrentFile()) {
             return;
         }
-        elements["card-img-top"].src = URL.createObjectURL(file);
 
+        image.src = URL.createObjectURL(file);
         let good = true;
-        if (sizes.width > 1400 || sizes.height > 1400) {
+
+        if (width > 1400 || height > 1400) {
             good = false;
-            elements["dimensions-status"].innerText = `💔 Max 1400 pixels width or height`;
+            setStatus("dimensions", false, "Larger than 1400 pixels width or height");
         } else {
-            elements["dimensions-status"].innerText = `✅ Dimensions within 1400 pixels`;
-            elements["dnd-height"].value = sizes.height;
-            elements["dnd-width"].value = sizes.width
+            setStatus("dimensions", true, "Dimensions within 1400 pixels");
+            setField("dnd-height", height);
+            setField("dnd-width", width);
         }
 
         if (file.size > 2 * 1024 * 1024) {
             good = false;
-            elements["size-status"].innerText = `💔 File size is larger than 2MB`;
+            setStatus("size", false, "File size is larger than 2MB");
         } else {
-            elements["size-status"].innerText = `✅ File size less than 2MB`;
-            elements["dnd-size"].value = file.size;
+            setStatus("size", true, "File size less than 2MB");
+            setField("dnd-size", file.size);
         }
 
         if (file.type !== "image/jpeg") {
             good = false;
-            elements["type-status"].innerText = `💔 File type is not JPEG`;
+            setStatus("type", false, "File type is not JPEG");
         } else {
-            elements["type-status"].innerText = `✅ File type is JPEG`;
-            elements["dnd-type"].value = file.type;
+            setStatus("type", true, "File type is JPEG");
+            setField("dnd-type", file.type);
         }
 
         if (!good) {
             resetForm();
             return;
         }
-        elements["dnd-valid"].value = "true";
-        updateUploadButton(upload_container.closest("form"));
-    }).catch((error) => {
+
+        valid.value = "true";
+        updateUploadButton(form);
+    } catch {
         if (!isCurrentFile()) {
             return;
         }
-        elements["type-status"].innerText = `💔 Not an image file.`;
+        setStatus("type", false, "Not an image file, must be JPEG");
         resetForm();
-    })
-};
+    }
+}
 
 window.addEventListener("load", () => {
-    const uploadForm = document.querySelector(".upload-container")?.closest("form");
-    const modalTemplate = document.getElementById("upload-progress-modal-template");
-    if (uploadForm && modalTemplate instanceof HTMLTemplateElement) {
+    const uploadForm = findElement(".upload-container")?.closest("form");
+    const modalTemplate = findElement("#upload-progress-modal-template");
+    if (!uploadForm) {
+        return;
+    }
+    if (modalTemplate instanceof HTMLTemplateElement) {
         const modalElement = modalTemplate.content.firstElementChild.cloneNode(true);
         document.body.append(modalElement);
 
@@ -144,12 +118,41 @@ window.addEventListener("load", () => {
             backdrop: "static",
             keyboard: false,
         });
-        const progressSummary = modalElement.querySelector(".upload-progress-summary");
-        const progressList = modalElement.querySelector(".upload-progress-list");
-        const closeButton = modalElement.querySelector('[data-bs-dismiss="modal"]');
-        let retryFailedUploads = null;
+        const summary = findElement(".upload-progress-summary", modalElement);
+        const preview = findElement(".upload-progress-image", modalElement);
+        const progress = findElement(".progress", modalElement);
+        const bar = findElement(".progress-bar", modalElement);
+        const closeButton = findElement('[data-bs-dismiss="modal"]', modalElement);
+        const submitButton = findElement('button[type="submit"]', uploadForm);
+        let retryFailed = null;
+        let previewUrl = null;
+
+        const setPreview = (file) => {
+            if (previewUrl) {
+                URL.revokeObjectURL(previewUrl);
+            }
+            previewUrl = file ? URL.createObjectURL(file) : null;
+            preview.hidden = !previewUrl;
+            if (previewUrl) {
+                preview.src = previewUrl;
+            } else {
+                preview.removeAttribute("src");
+            }
+        };
+
+        const setProgress = (percent, state) => {
+            bar.classList.toggle("progress-bar-animated", state === "uploading");
+            bar.classList.toggle("bg-success", state === "success");
+            bar.classList.toggle("bg-danger", state === "error");
+            bar.style.width = `${percent}%`;
+            bar.textContent = percent > 0 && state !== "error" ? `${percent}%` : "";
+            progress.setAttribute("aria-valuenow", String(percent));
+        };
+
+        modalElement.addEventListener("hidden.bs.modal", () => setPreview(null));
+
         closeButton.addEventListener("click", async (event) => {
-            if (!retryFailedUploads) {
+            if (!retryFailed) {
                 window.location.replace("/uploads/complete.html");
                 return;
             }
@@ -157,177 +160,107 @@ window.addEventListener("load", () => {
             event.preventDefault();
             event.stopPropagation();
             closeButton.disabled = true;
-            await retryFailedUploads();
+            await retryFailed();
         });
 
         uploadForm.addEventListener("submit", async (event) => {
             event.preventDefault();
 
-            const uploads = Array.from(uploadForm.querySelectorAll(".dnd-select"))
-                .map((input) => ({
-                    container: input.closest(".upload-container"),
+            const uploads = findElements(".dnd-select", uploadForm)
+                .filter((input) => input.files[0])
+                .map((input, index) => ({
                     file: input.files[0],
-                }))
-                .filter((upload) => upload.file);
+                    container: input.closest(".upload-container"),
+                    index,
+                }));
             if (uploads.length === 0) {
                 alert("Please select at least one image to upload.");
                 return;
             }
 
-            const submitButton = uploadForm.querySelector('button[type="submit"]');
-            if (submitButton) {
-                submitButton.disabled = true;
-            }
-
-            const user = uploadForm.querySelector('[name="user"]').value.trim();
-            const email = uploadForm.querySelector('[name="email"]').value.trim();
-            const star = uploadForm.querySelector('[name="star"]:checked').value;
-            const destination = uploadForm.querySelector('[name="destination"]').value;
-
-            progressList.replaceChildren();
-            const uploadRows = uploads.map(({ file, container }, index) => {
-                const row = document.createElement("div");
-                row.className = "mb-3";
-
-                const heading = document.createElement("div");
-                heading.className = "d-flex justify-content-between mb-1";
-
-                const imageLabel = document.createElement("span");
-                imageLabel.className = "text-truncate me-2";
-                imageLabel.textContent = `Image ${index + 1}`;
-
-                const status = document.createElement("span");
-                status.className = "small text-nowrap";
-                status.textContent = "Waiting";
-                heading.append(imageLabel, status);
-
-                const progress = document.createElement("div");
-                progress.className = "progress";
-                progress.setAttribute("role", "progressbar");
-
-                const bar = document.createElement("div");
-                bar.className = "progress-bar";
-                bar.style.width = "0%";
-                progress.append(bar);
-                row.append(heading, progress);
-                progressList.append(row);
-
-                return { file, container, index, bar, status };
-            });
-
+            setPreview(null);
+            summary.textContent = "";
+            setProgress(0, null);
             closeButton.disabled = true;
             uploadModal.show();
 
             const uploadFile = (file, container, onProgress) => new Promise((resolve, reject) => {
                 const xhr = new XMLHttpRequest();
+                const data = new FormData();
                 xhr.open("POST", uploadForm.dataset.uploadUrl);
-                xhr.upload.addEventListener("progress", onProgress);
-                xhr.addEventListener("load", () => {
-                    if (xhr.status >= 200 && xhr.status < 300) {
-                        resolve();
-                    } else {
-                        reject(new Error(xhr.responseText || `Upload failed (${xhr.status}).`));
+                xhr.upload.onprogress = (event) => {
+                    if (event.lengthComputable) {
+                        onProgress(Math.round((event.loaded / event.total) * 100));
                     }
-                });
-                xhr.addEventListener("error", () => {
-                    reject(new Error("Network or CORS error while uploading."));
-                });
-                xhr.addEventListener("abort", () => {
-                    reject(new Error("Upload was cancelled."));
-                });
+                };
+                xhr.onload = () => xhr.status >= 200 && xhr.status < 300
+                    ? resolve()
+                    : reject(new Error(xhr.responseText || `Upload failed (${xhr.status}).`));
+                xhr.onerror = () => reject(new Error("Network or CORS error while uploading."));
+                xhr.onabort = () => reject(new Error("Upload was cancelled."));
 
-                const formData = new FormData();
-                formData.append("image", file);
-                formData.append("width", container.querySelector(".dnd-width").value);
-                formData.append("height", container.querySelector(".dnd-height").value);
-                formData.append("user", user);
-                formData.append("email", email);
-                formData.append("star", star);
-                formData.append("destination", destination);
-                for (const field of ["noai", "website", "social", "contests"]) {
-                    const checked = container.querySelector(`[name="${field}"]`).checked;
-                    formData.append(field, String(checked));
+                data.append("image", file);
+                for (const field of ["width", "height"]) {
+                    data.append(field, findElement(`.dnd-${field}`, container).value);
                 }
-                xhr.send(formData);
+                for (const field of ["user", "email", "star", "destination"]) {
+                    data.append(field, uploadForm.elements[field].value.trim());
+                }
+                for (const field of ["noai", "website", "social", "contests"]) {
+                    data.append(field, String(findElement(`[name="${field}"]`, container).checked));
+                }
+                xhr.send(data);
             });
 
-            let failedUploads = [];
-            const processUploads = async (pendingUploads, retrying = false) => {
+            const processUploads = async (pending, retrying = false) => {
                 closeButton.disabled = true;
                 if (submitButton) {
                     submitButton.disabled = true;
                 }
 
-                failedUploads = [];
-                for (const upload of pendingUploads) {
-                    const { file, container, index, bar, status } = upload;
+                const failed = [];
+                for (const { file, container, index } of pending) {
                     const action = retrying ? "Retrying" : "Uploading";
-                    progressSummary.textContent = `${action} image ${index + 1} of ${uploads.length}`;
-                    status.textContent = action;
-                    bar.classList.remove("bg-success", "bg-danger");
-                    bar.classList.add("progress-bar-animated");
-                    bar.style.width = "100%";
-                    bar.textContent = "";
+                    summary.textContent = `${action} image ${index + 1} of ${uploads.length}`;
+                    setPreview(file);
+                    setProgress(0, "uploading");
 
                     try {
-                        await uploadFile(file, container, (progressEvent) => {
-                            if (!progressEvent.lengthComputable) {
-                                return;
-                            }
-                            const percent = Math.round((progressEvent.loaded / progressEvent.total) * 100);
-                            bar.style.width = `${percent}%`;
-                            bar.textContent = `${percent}%`;
-                            bar.setAttribute("aria-valuenow", String(percent));
-                        });
-                        status.textContent = "Uploaded";
-                        bar.classList.remove("progress-bar-animated");
-                        bar.classList.add("bg-success");
-                        bar.style.width = "100%";
-                        bar.textContent = "100%";
-                        bar.setAttribute("aria-valuenow", "100");
-                    } catch (error) {
-                        const message = error instanceof Error ? error.message : String(error);
-                        status.textContent = `Failed: ${message}`;
-                        bar.classList.remove("progress-bar-animated");
-                        bar.classList.add("bg-danger");
-                        failedUploads.push(upload);
+                        await uploadFile(file, container, (percent) => setProgress(percent, "uploading"));
+                        setProgress(100, "success");
+                    } catch {
+                        setProgress(100, "error");
+                        failed.push({ file, container, index });
                     }
                 }
 
-                const uploaded = uploads.length - failedUploads.length;
-                progressSummary.textContent = failedUploads.length
-                    ? `Finished: ${uploaded} uploaded, ${failedUploads.length} failed.`
+                const uploaded = uploads.length - failed.length;
+                summary.textContent = failed.length
+                    ? `Finished: ${uploaded} uploaded, ${failed.length} failed.`
                     : `Finished: all ${uploaded} image${uploaded === 1 ? "" : "s"} uploaded.`;
 
-                if (failedUploads.length) {
-                    retryFailedUploads = () => processUploads(failedUploads, true);
-                    closeButton.textContent = "Retry";
-                    closeButton.classList.remove("btn-secondary", "btn-success");
-                    closeButton.classList.add("btn-warning");
+                retryFailed = failed.length ? () => processUploads(failed, true) : null;
+                closeButton.textContent = failed.length ? "Retry" : "Close";
+                closeButton.classList.remove("btn-secondary", "btn-warning", "btn-success");
+                closeButton.classList.add(failed.length ? "btn-warning" : "btn-success");
+                if (failed.length) {
                     closeButton.removeAttribute("data-bs-dismiss");
                 } else {
-                    retryFailedUploads = null;
-                    closeButton.textContent = "Close";
-                    closeButton.classList.remove("btn-secondary", "btn-warning");
-                    closeButton.classList.add("btn-success");
                     closeButton.setAttribute("data-bs-dismiss", "modal");
                 }
-
                 closeButton.disabled = false;
                 if (submitButton) {
                     submitButton.disabled = false;
                 }
             };
 
-            await processUploads(uploadRows);
+            await processUploads(uploads);
         });
     }
 
-    const dnd = document.querySelectorAll(".dnd-target");
-    for (let element of dnd) {
-        element.addEventListener("drop", async(event) => {
+    findElements(".dnd-target").forEach((target) => {
+        target.addEventListener("drop", (event) => {
             event.preventDefault();
-
             if (event.dataTransfer.items.length !== 1) {
                 return;
             }
@@ -336,47 +269,39 @@ window.addEventListener("load", () => {
                 return;
             }
 
-            const input = element.closest(".upload-container").querySelector(".dnd-select");
+            const input = findElement(".dnd-select", target.closest(".upload-container"));
             const transfer = new DataTransfer();
             transfer.items.add(file);
             input.files = transfer.files;
             input.dispatchEvent(new Event("change", { bubbles: true }));
-        })
+        });
 
-        element.addEventListener("dragover", async(event) => {
-            element.classList.add("bg-primary-subtle");
+        target.addEventListener("dragover", (event) => {
+            target.classList.add("bg-primary-subtle");
             event.preventDefault();
         });
 
-        element.addEventListener("dragleave", async(event) => {
-            element.classList.remove("bg-primary-subtle");
-        });
-    }
+        target.addEventListener("dragleave", () => target.classList.remove("bg-primary-subtle"));
+    });
 
-    const dndLinks = document.querySelectorAll(".dnd-select-link");
-
-    dndLinks.forEach((link) => {
+    findElements(".dnd-select-link").forEach((link) => {
         link.addEventListener("click", (event) => {
             event.preventDefault();
-            let upload_container = getUploadContainer(event.target);
-            getClosest("dnd-select", upload_container).click();
+            findElement(".dnd-select", event.target.closest(".upload-container")).click();
         });
     });
 
-    const dndSelect = document.querySelectorAll(".dnd-select");
-
-    dndSelect.forEach((input) => {
-        input.addEventListener("change", (event) => {
-            event.preventDefault();
-            const file = event.target.files[0];
-            const uploadContainer = input.closest(".upload-container");
-            uploadContainer.querySelector(".dnd-valid").value = "false";
-            uploadContainer.querySelector('[name="title"]').required = Boolean(file);
-            uploadContainer.querySelector('[name="noai"]').required = Boolean(file);
+    findElements(".dnd-select", uploadForm).forEach((input) => {
+        input.addEventListener("change", () => {
+            const container = input.closest(".upload-container");
+            const file = input.files[0];
+            findElement(".dnd-valid", container).value = "false";
+            findElement('[name="title"]', container).required = Boolean(file);
+            findElement('[name="noai"]', container).required = Boolean(file);
             updateUploadButton(uploadForm);
             if (file) {
-                handleFile(file, event.target);
+                handleFile(file, input);
             }
-        })
-    })
+        });
+    });
 });
